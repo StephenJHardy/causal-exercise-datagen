@@ -1,0 +1,76 @@
+digraph CausalGraph {
+    rankdir=LR;
+    bgcolor="white";
+    dpi=150;
+    pad=0.4;
+
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="Helvetica",
+        fontsize=11,
+        margin="0.15,0.08",
+        penwidth=1.2,
+    ];
+    edge [
+        fontname="Helvetica",
+        fontsize=9,
+        penwidth=1.3,
+        color="#555555",
+    ];
+
+    // ── Confounders (blue) ──────────────────────────────────
+    ses_index [
+        label="SES Index",
+        fillcolor="#dce6f1",
+        color="#4472c4",
+    ];
+    n_purchases [
+        label="# Purchases",
+        fillcolor="#dce6f1",
+        color="#4472c4",
+    ];
+    age [
+        label="Age",
+        fillcolor="#dce6f1",
+        color="#4472c4",
+    ];
+
+    // ── Mediator (grey) ─────────────────────────────────────
+    prev_spend [
+        label="Previous\nSpend",
+        fillcolor="#e8e8e8",
+        color="#888888",
+    ];
+
+    // ── Treatment (orange) ──────────────────────────────────
+    treatment [
+        label="Loyalty\nUptake",
+        fillcolor="#fce4cc",
+        color="#ed7d31",
+        penwidth=2.0,
+    ];
+
+    // ── Outcome (green) ─────────────────────────────────────
+    outcome [
+        label="Future\nSpend",
+        fillcolor="#d6ecd2",
+        color="#548235",
+        penwidth=2.0,
+    ];
+
+    // ── Edges ───────────────────────────────────────────────
+    ses_index   -> prev_spend;
+    ses_index   -> treatment  [style=dashed, color="#c44444", label="  confounds"];
+    ses_index   -> outcome;
+
+    n_purchases -> prev_spend;
+    n_purchases -> outcome    [style=dashed, color="#ed7d31", label="  moderates\n  treatment"];
+
+    prev_spend  -> treatment  [style=dashed, color="#c44444", label="  confounds"];
+    prev_spend  -> outcome;
+
+    age         -> outcome;
+
+    treatment   -> outcome    [color="#ed7d31", penwidth=2.5, label="  causal\n  effect?", fontcolor="#ed7d31"];
+}
