@@ -65,7 +65,7 @@ digraph CausalGraph {
     ses_index   -> outcome;
 
     n_purchases -> prev_spend;
-    n_purchases -> outcome    [style=dashed, color="#ed7d31", label="  moderates\n  treatment"];
+    n_purchases -> outcome;
 
     prev_spend  -> treatment  [style=dashed, color="#c44444", label="  confounds"];
     prev_spend  -> outcome;
