@@ -17,9 +17,11 @@ Engineered with three traps:
 Ground-truth parameters:
   CATE(x)  = -40 + 15 * number_of_purchases
   ATE      ≈ +$35  (depends on Poisson draw)
-  Naive    ≈ +$380 (selection bias inflates this by ~10×)
-  Outcome  = 1.1 * previous_spend + 7 * ses_index + 2 * age + N(0,30)
-             + CATE * loyalty_uptake
+  Naive    ≈ +$400 (selection bias inflates this by ~10×)
+  DoWhy LR ≈ +$51  (biased upward by nonlinear confounders)
+  DML      ≈ +$35  (flexible ML captures nonlinearities correctly)
+  Outcome  = 1.1 * prev_spend + 2 * ses + 0.006 * prev_spend * ses
+             - 0.04 * (ses-50)² + 2 * age + N(0,30) + CATE * T
 """
 
 from pathlib import Path
@@ -61,9 +63,21 @@ def generate_loyalty_data(
     # ── 5. OUTCOME ───────────────────────────────────────────────────
     # Baseline future spend tracks previous spend closely (the regularization
     # trap: standard ML will latch onto previous_spend_size and ignore T).
+    # Non-linear terms ensure DoWhy's linear regression misspecifies the
+    # baseline, while DML's flexible ML models capture it correctly.
     noise = rng.normal(0, 30, n_customers)
+    # Nonlinear baseline with confounder interactions that a linear
+    # regression cannot capture.  The interaction between ses_index and
+    # previous_spend_size is correlated with treatment selection (which
+    # depends on both), so omitting it biases the linear ATE upward.
+    # DML's flexible ML models capture this automatically.
     baseline_future_spend = (
-        1.1 * previous_spend_size + 7.0 * ses_index + 2 * age + noise
+        1.1 * previous_spend_size
+        + 2.0 * ses_index
+        + 0.006 * previous_spend_size * ses_index   # confounder interaction
+        - 0.04 * (ses_index - 50) ** 2              # diminishing returns to SES
+        + 2 * age
+        + noise
     )
     future_spend = baseline_future_spend + true_cate * loyalty_uptake
     future_spend = future_spend.clip(min=0).round(2)

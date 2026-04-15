@@ -13,10 +13,11 @@
 """
 Causal inference exercise – full analysis pipeline.
 
-Walks through the three-trap narrative:
-  1. Naive comparison    → inflated ~$380 effect (selection bias)
-  2. DoWhy ATE estimate  → corrected ~$35 effect (backdoor adjustment)
-  3. EconML CATE         → heterogeneous effects, revealing sleeping dogs
+Walks through the narrative:
+  1. Naive comparison    → inflated ~$400 effect (selection bias)
+  2. DoWhy ATE estimate  → ~$51 (linear regression still biased by nonlinearities)
+  3. EconML DML          → ~$35 (flexible ML captures nonlinearities correctly)
+  4. CATE analysis       → heterogeneous effects, revealing sleeping dogs
 """
 
 from pathlib import Path
@@ -116,9 +117,9 @@ def dowhy_ate(df: pd.DataFrame) -> float:
     print(f"    Random subset (80%)  : ATE = ${refute_subset.new_effect:>+.2f}  (should be ≈ ${ate:.0f})")
     print()
     print("  ✓  After controlling for confounders the effect crashes")
-    print("     from ~$380 down to ~$48.  The program is modestly")
-    print("     profitable on average — not the goldmine the naive")
-    print("     comparison suggested.")
+    print("     from ~$400 down to ~$51.  But this linear regression")
+    print("     still overestimates — the true ATE is ~$35.")
+    print("     DML with flexible models will correct this.")
     print()
     return ate
 
