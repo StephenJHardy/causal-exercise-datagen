@@ -70,6 +70,7 @@ digraph CausalGraph {
     prev_spend  -> treatment  [style=dashed, color="#c44444", label="  confounds"];
     prev_spend  -> outcome;
 
+    age         -> prev_spend;
     age         -> outcome;
 
     treatment   -> outcome    [color="#ed7d31", penwidth=2.5, label="  causal\n  effect?", fontcolor="#ed7d31"];

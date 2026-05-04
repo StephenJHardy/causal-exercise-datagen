@@ -45,7 +45,7 @@ def generate_loyalty_data(
 
     # ── 2. Purchase history ──────────────────────────────────────────
     number_of_purchases = rng.poisson(4, n_customers) + 1
-    spend_per_txn = 30 + 0.8 * ses_index + rng.normal(0, 10, n_customers)
+    spend_per_txn = 20 + 0.8 * ses_index + 0.3 * age + rng.normal(0, 10, n_customers)
     previous_spend_size = (number_of_purchases * spend_per_txn).clip(min=10).round(2)
 
     # ── 3. SELECTION BIAS (confounders → treatment) ──────────────────

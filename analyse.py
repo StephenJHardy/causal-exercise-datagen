@@ -75,6 +75,7 @@ def dowhy_ate(df: pd.DataFrame) -> float:
         number_of_purchases -> future_spend;
         previous_spend_size -> loyalty_uptake;
         previous_spend_size -> future_spend;
+        age -> previous_spend_size;
         age -> future_spend;
         loyalty_uptake -> future_spend;
     }
